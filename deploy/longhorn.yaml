@@ -6197,6 +6197,79 @@ rules:
   verbs: ["get"]
 
 ---
+# Source: longhorn/templates/clusterrole.yaml
+# The two roles below grant access to the Longhorn REST API when
+# longhornManager.apiAuthMode is "audit" or "enforced". Nothing is bound to
+# them here, and they are not aggregated into the built-in view, edit, or admin
+# roles. Their rules are the ones the API permission document of
+# longhorn-manager lists (api/permissions.md); keep them identical.
+#
+# longhorn-view reads every Longhorn object the REST API exposes. A RoleBinding
+# in the Longhorn namespace is enough. It allows downloading the content of
+# backing images, but not support bundles.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: longhorn-view
+  labels:
+    app.kubernetes.io/name: longhorn
+    app.kubernetes.io/instance: longhorn
+    app.kubernetes.io/version: v1.12.0-dev
+rules:
+- apiGroups: ["longhorn.io"]
+  resources: ["backingimages", "backupbackingimages", "backups", "backuptargets", "backupvolumes", "engineimages", "instancemanagers", "nodes", "orphans", "recurringjobs", "settings", "shardgroups", "shards", "snapshotgroups", "snapshots", "supportbundles", "systembackups", "systemrestores", "volumeattachments", "volumes"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["get", "list", "watch"]
+
+---
+# Source: longhorn/templates/clusterrole.yaml
+# longhorn-edit may call every endpoint of the REST API. It is equivalent to
+# cluster administration: its holder can change the settings that drive
+# privileged pods, turn any host path into a disk, run a chosen image
+# privileged on every node, restore cluster-scoped objects from a backup, and
+# collect support bundles.
+# The PersistentVolume rule, and the Secret and PVC rules outside the Longhorn
+# namespace, take effect only through a ClusterRoleBinding.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: longhorn-edit
+  labels:
+    app.kubernetes.io/name: longhorn
+    app.kubernetes.io/instance: longhorn
+    app.kubernetes.io/version: v1.12.0-dev
+rules:
+- apiGroups: ["longhorn.io"]
+  resources: ["backingimages", "backupbackingimages", "backups", "backuptargets", "backupvolumes", "engineimages", "instancemanagers", "nodes", "orphans", "recurringjobs", "settings", "shardgroups", "shards", "snapshotgroups", "snapshots", "supportbundles", "systembackups", "systemrestores", "volumeattachments", "volumes"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["longhorn.io"]
+  resources: ["backingimages", "backuptargets", "recurringjobs", "volumes"]
+  verbs: ["create", "update", "delete"]
+- apiGroups: ["longhorn.io"]
+  resources: ["backupbackingimages", "backups", "engineimages", "snapshotgroups", "snapshots", "supportbundles", "systembackups", "systemrestores"]
+  verbs: ["create", "delete"]
+- apiGroups: ["longhorn.io"]
+  resources: ["backupvolumes", "nodes", "replicas"]
+  verbs: ["update", "delete"]
+- apiGroups: ["longhorn.io"]
+  resources: ["settings", "volumeattachments"]
+  verbs: ["update"]
+- apiGroups: ["longhorn.io"]
+  resources: ["orphans"]
+  verbs: ["delete"]
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get"]
+- apiGroups: [""]
+  resources: ["persistentvolumes", "persistentvolumeclaims"]
+  verbs: ["create", "update"]
+
+---
 # Source: longhorn/templates/clusterrolebinding.yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
