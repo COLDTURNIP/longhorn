@@ -525,6 +525,8 @@ longhornManager:
     format: plain
   # -- Optional distro identifier used for upgrade responder reporting.
   distro: "longhorn"
+  # -- How the Longhorn REST API treats the Kubernetes bearer token of its callers. (Options: "disabled", "audit", "enforced") "disabled" serves every request without a check. "audit" checks every request and logs the verdict, but blocks nothing. "enforced" rejects callers that present no valid token or lack the Kubernetes RBAC permission the endpoint requires.
+  apiAuthMode: disabled
   # -- PriorityClass for Longhorn Manager.
   priorityClass: *defaultPriorityClassNameRef
   # -- Toleration for Longhorn Manager on nodes allowed to run Longhorn components.
