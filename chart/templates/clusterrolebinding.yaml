@@ -12,6 +12,22 @@ subjects:
   name: longhorn-service-account
   namespace: {{ include "release_namespace" . }}
 ---
+# Lets longhorn-manager ask the Kubernetes API server who a REST API caller is
+# (TokenReview) and what the caller may do (SubjectAccessReview).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: longhorn-auth-delegator
+  labels: {{- include "longhorn.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+- kind: ServiceAccount
+  name: longhorn-service-account
+  namespace: {{ include "release_namespace" . }}
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
