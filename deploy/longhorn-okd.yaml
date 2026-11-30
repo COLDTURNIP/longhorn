@@ -6751,10 +6751,23 @@ spec:
           # - name: CSI_VOLUME_GROUP_SNAPSHOT_ENABLED
           #   value: "true"
           
+          volumeMounts:
+          # The token that the driver deployer presents to the Longhorn REST API.
+          - name: longhorn-api-token
+            mountPath: /var/run/secrets/longhorn.io/api
+            readOnly: true
       priorityClassName: "longhorn-critical"
       serviceAccountName: longhorn-service-account
       securityContext:
         runAsUser: 0
+      volumes:
+      - name: longhorn-api-token
+        projected:
+          sources:
+          - serviceAccountToken:
+              audience: longhorn-manager
+              expirationSeconds: 3600
+              path: token
 
 ---
 # Source: longhorn/templates/deployment-global-manager.yaml
