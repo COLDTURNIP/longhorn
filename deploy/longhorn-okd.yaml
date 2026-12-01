@@ -6220,8 +6220,8 @@ rules:
 # The two roles below grant access to the Longhorn REST API when
 # longhornManager.apiAuthMode is "audit" or "enforced". Nothing is bound to
 # them here, and they are not aggregated into the built-in view, edit, or admin
-# roles. Their rules are the ones the API permission document of
-# longhorn-manager lists (api/permissions.md); keep them identical.
+# roles. Their rules are the ones longhorn-manager generates from its route
+# declarations (api/roles.yaml); keep them identical.
 #
 # longhorn-view reads every Longhorn object the REST API exposes. A RoleBinding
 # in the Longhorn namespace is enough. It allows downloading the content of
