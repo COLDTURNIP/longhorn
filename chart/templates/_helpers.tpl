@@ -89,3 +89,26 @@ When .Values.global.timezone is set, this snippet renders a TZ env var.
   value: {{ .Values.global.timezone | quote }}
 {{- end }}
 {{- end -}}
+
+{{/*
+Renders "true" when longhorn-manager authenticates and authorizes the callers
+of its REST API (longhornManager.apiAuthMode is "audit" or "enforced"), and
+nothing in "disabled" mode. Use: if include "longhorn.apiAuthEnabled" .
+*/}}
+{{- define "longhorn.apiAuthEnabled" -}}
+{{- if ne .Values.longhornManager.apiAuthMode "disabled" }}true{{ end }}
+{{- end -}}
+
+{{/*
+The projected volume that holds the token a Longhorn workload presents to the
+Longhorn REST API. It is mounted in every mode.
+*/}}
+{{- define "longhorn.apiTokenVolume" -}}
+- name: longhorn-api-token
+  projected:
+    sources:
+    - serviceAccountToken:
+        audience: longhorn-manager
+        expirationSeconds: 3600
+        path: token
+{{- end -}}

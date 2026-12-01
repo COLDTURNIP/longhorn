@@ -48,7 +48,7 @@ spec:
         {{- if .Values.preUpgradeChecker.upgradeVersionCheck}}
         - --upgrade-version-check
         {{- end }}
-        {{- if ne .Values.longhornManager.apiAuthMode "disabled" }}
+        {{- if include "longhorn.apiAuthEnabled" . }}
         - --api-auth-mode
         - {{ .Values.longhornManager.apiAuthMode | quote }}
         {{- end }}
