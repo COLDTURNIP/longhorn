@@ -27,7 +27,7 @@ subjects:
 - kind: ServiceAccount
   name: longhorn-service-account
   namespace: {{ include "release_namespace" . }}
-{{- if ne .Values.longhornManager.apiAuthMode "disabled" }}
+{{- if include "longhorn.apiAuthEnabled" . }}
 ---
 # Lets the Longhorn UI call every endpoint of the Longhorn REST API. The UI
 # has no per-user identity: everyone who can reach it acts with this binding.

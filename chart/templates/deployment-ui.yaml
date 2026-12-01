@@ -54,7 +54,7 @@ spec:
         app: longhorn-ui
     spec:
       serviceAccountName: longhorn-ui-service-account
-      {{- if and (ne .Values.longhornManager.apiAuthMode "disabled") (not (and .Values.openshift.enabled .Values.openshift.ui.route)) }}
+      {{- if and (include "longhorn.apiAuthEnabled" .) (not (and .Values.openshift.enabled .Values.openshift.ui.route)) }}
       # The UI ServiceAccount is granted access to the Longhorn REST API in this
       # mode. The UI presents the token of the longhorn-api-token volume, so the
       # token for the Kubernetes API server is left out. The OAuth proxy of
@@ -141,13 +141,7 @@ spec:
         name: nginx-config
       - emptyDir: {}
         name: var-run
-      - name: longhorn-api-token
-        projected:
-          sources:
-          - serviceAccountToken:
-              audience: longhorn-manager
-              expirationSeconds: 3600
-              path: token
+      {{- include "longhorn.apiTokenVolume" . | nindent 6 }}
       {{- with (coalesce .Values.global.imagePullSecrets .Values.privateRegistry.registrySecret) }}
       imagePullSecrets:
         {{- $imagePullSecrets := list }}
