@@ -6727,6 +6727,11 @@ spec:
           mountPropagation: Bidirectional
         - name: longhorn-grpc-tls
           mountPath: /tls-files/
+        # The token that longhorn-manager presents to the REST API of the
+        # longhorn-manager of another node when it forwards a request.
+        - name: longhorn-api-token
+          mountPath: /var/run/secrets/longhorn.io/api
+          readOnly: true
         env:
         - name: POD_NAME
           valueFrom:
@@ -6771,6 +6776,13 @@ spec:
         secret:
           secretName: longhorn-grpc-tls
           optional: true
+      - name: longhorn-api-token
+        projected:
+          sources:
+          - serviceAccountToken:
+              audience: longhorn-manager
+              expirationSeconds: 3600
+              path: token
       priorityClassName: "longhorn-critical"
       serviceAccountName: longhorn-service-account
   updateStrategy:
