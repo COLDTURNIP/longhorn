@@ -6354,6 +6354,30 @@ subjects:
 
 ---
 # Source: longhorn/templates/clusterrolebinding.yaml
+# Lets the Longhorn UI call every endpoint of the Longhorn REST API. The UI
+# has no per-user identity: everyone who can reach it acts with this binding.
+# A ClusterRoleBinding, because creating a PV or a PVC for a volume and using
+# a Secret of another namespace are checked outside the Longhorn namespace. It
+# also lets the UI ServiceAccount read every Secret of the cluster.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: longhorn-ui-edit
+  labels:
+    app.kubernetes.io/name: longhorn
+    app.kubernetes.io/instance: longhorn
+    app.kubernetes.io/version: v1.12.0-dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: longhorn-edit
+subjects:
+- kind: ServiceAccount
+  name: longhorn-ui-service-account
+  namespace: longhorn-system
+
+---
+# Source: longhorn/templates/clusterrolebinding.yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -6698,6 +6722,8 @@ spec:
         - --service-account
         - longhorn-service-account
         - --upgrade-version-check
+        - --api-auth-mode
+        - "audit"
         ports:
         - containerPort: 9500
           name: manager
